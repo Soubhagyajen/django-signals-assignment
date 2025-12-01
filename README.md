@@ -25,9 +25,9 @@ This means when a signal is triggered (`post_save`, `pre_save`, etc.), Django **
 Yes — Django signals run in the **same thread** as the sender.
 
 ###  **Proof from project:**
-In both the view and the signal receiver, I printed:
+## **In both the view and the signal receiver, I printed:
 
-```python
+## **```python
 threading.get_ident()
 
 view thread id: 1740
