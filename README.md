@@ -33,23 +33,34 @@ threading.get_ident()
 view thread id: 1740
 receiver thread id: 1740
 
-Q3: Do Django signals run in the same database transaction as the caller?
+## **Q3: Do Django signals run in the same database transaction as the caller?**
 
-Answer:
+###  **Answer:**  
+Yes — by default, Django signals run inside the **same database transaction** as the code that triggered them.
 
-Yes — by default, Django signals run in the same database transaction as the code that triggered them.
+This means:
 
- Proof from project:
+- If the caller is inside `transaction.atomic()`,
+- And the transaction rolls back,
+- Then **all database operations done inside the signal receiver are also rolled back**.
 
-Inside transaction.atomic() I created a Parent.
+---
 
-post_save receiver created a Child object.
+###  **Proof (from this project):**
 
-Then I raised an exception to force rollback.
+1. I created a `Parent` object inside a `transaction.atomic()` block.
+2. The `post_save` signal receiver for `Parent` created a `Child` record.
+3. Then I raised an exception intentionally inside the atomic block to force a rollback.
+4. After the rollback, the database was checked:
+   - The `Child` object **did NOT exist**.
 
-After rollback → the Child did NOT exist.
+This shows the signal's database actions were rolled back together with the transaction.
 
-output
+---
+
+### ✔ **JSON Output from the `/create-rollback/` endpoint:**
+
+```json
 {
   "exception": "Forcing rollback of the transaction",
   "child_exists_after_rollback": false
